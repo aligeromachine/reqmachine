@@ -31,7 +31,7 @@ test *args:
 
 # Запустить тесты с покрытием
 test-cov:
-    uv run pytest tests/ --cov
+    uv run --no-sync pytest tests/ --cov=reqmachine
 
 test-srv: ## Тесты Django-сервиса
 	uv run python service/manage.py test api

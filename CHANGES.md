@@ -5,6 +5,11 @@ All notable changes to **reqmachine** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0]
+
+### Changed
+- `upload_file` возвращает валидированный ответ при наличии `Model`
+
 ## [0.1.9]
 
 ### Changed

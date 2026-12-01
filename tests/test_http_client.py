@@ -302,7 +302,10 @@ META_FIELD = "JSONData"  #  HttpClient.upload_file
 def test_upload_file_ok(client, tmp_path):
     responses.add(responses.POST, URL, json={"ok": 1}, status=200)
     f = _make_file(tmp_path)
-    assert client.upload_file(URL, f, key=META_FIELD, meta={"data": "hello"}) is True
+    assert (
+        client.upload_file(URL, f, key=META_FIELD, meta={"data": "hello"})
+        == b'{"ok": 1}'
+    )
 
     req = responses.calls[0].request
     # Проверяем, что тело — это bytes, и ty это учтёт

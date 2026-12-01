@@ -1,10 +1,6 @@
-[build-system]
-requires = ["uv-build>=0.12.0,<0.14.0"]
-build-backend = "uv_build"
-
 [project]
 name = "reqmachine"
-version = "0.1.9"
+version = "0.2.0"
 description = "A small requests-based HTTP client with retries, JSON parsing and file upload/download helpers."
 readme = "README.md"
 license = "MIT"
@@ -69,15 +65,13 @@ dev = [
 # интерпретатор (например, 3.14) удаляется/переустанавливается.
 link-mode = "copy"
 
+[build-system]
+requires = ["uv-build>=0.12.0,<0.14.0"]
+build-backend = "uv_build"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-
-[tool.uv.build-backend]
-module-root = ""
-module-name = "reqmachine"
-
-[tool.ty.environment]
-python-version = "3.14"
+pythonpath = ["src"]
 
 [tool.ty.src]
 include = ["reqmachine", "tests"]

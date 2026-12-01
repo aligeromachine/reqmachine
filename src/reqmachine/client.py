@@ -87,6 +87,36 @@ class HttpClient:
     def close(self) -> None:
         self.session.close()
 
+    # ─── Валидация запроса ───
+
+    def _validate[T](
+        self, rsp: requests.Response, Model: type[T] | None
+    ) -> T | list[T] | bytes | None:
+
+        body = rsp.content
+        if not body:
+            return None
+
+        # Model=None: модели нет — разбора нет, тело как есть.
+        # Голые контейнеры обрабатывает сам JsonValidator (raw-режим).
+        if Model is None:
+            return body
+
+        if (
+            body[:1] not in (b"{", b"[")
+            and "json" not in rsp.headers.get("Content-Type", "").lower()
+        ):
+            # Не JSON (HTML, бинарник) — тело как есть
+            return body
+
+        try:
+            return _json_validator(Model)(body)
+        except HttpDecodeError as exc:
+            # JsonValidator про HTTP не знает — контекст добавляем здесь
+            raise HttpDecodeError(
+                f"{exc} from {rsp.url}", url=rsp.url, response=rsp
+            ) from exc
+
     # ─── Низкоуровневый запрос ───
 
     def _request[T](
@@ -123,29 +153,7 @@ class HttpClient:
                 f"Request failed {method} {url}: {exc}", url=url
             ) from exc
 
-        body = rsp.content
-        if not body:
-            return None
-
-        # Model=None: модели нет — разбора нет, тело как есть.
-        # Голые контейнеры обрабатывает сам JsonValidator (raw-режим).
-        if Model is None:
-            return body
-
-        if (
-            body[:1] not in (b"{", b"[")
-            and "json" not in rsp.headers.get("Content-Type", "").lower()
-        ):
-            # Не JSON (HTML, бинарник) — тело как есть
-            return body
-
-        try:
-            return _json_validator(Model)(body)
-        except HttpDecodeError as exc:
-            # JsonValidator про HTTP не знает — контекст добавляем здесь
-            raise HttpDecodeError(
-                f"{exc} from {rsp.url}", url=rsp.url, response=rsp
-            ) from exc
+        return self._validate(rsp=rsp, Model=Model)
 
     # ─── HTTP-методы ───
 
@@ -224,13 +232,14 @@ class HttpClient:
 
     # ─── Файлы ───
 
-    def upload_file(
+    def upload_file[T](
         self,
         url: str,
         filein: Path,
+        Model: type[T] | None = None,
         key: str | None = None,
         meta: dict | None = None,
-    ) -> bool:
+    ) -> T | list[T] | bytes | None:
         """Загружает файл. Бросает HttpClientError при ошибке."""
         if meta is not None and key is None:
             raise ValueError("meta requires key: pass the form field name via key=")
@@ -266,9 +275,10 @@ class HttpClient:
             raise HttpClientError(
                 f"Upload failed {filein.name} -> {url}: {exc}", url=url
             ) from exc
-        return True
 
-    def download_file(self, url: str, fileout: Path) -> bool:
+        return self._validate(rsp=rsp, Model=Model)
+
+    def download_file(self, url: str, fileout: Path) -> True:
         fileout.parent.mkdir(parents=True, exist_ok=True)
         try:
             with self.session.get(url, stream=True, timeout=self.upload_timeout) as rsp:
