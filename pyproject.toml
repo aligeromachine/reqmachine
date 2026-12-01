@@ -1,6 +1,6 @@
 [project]
 name = "reqmachine"
-version = "0.2.0"
+version = "0.2.1"
 description = "A small requests-based HTTP client with retries, JSON parsing and file upload/download helpers."
 readme = "README.md"
 license = "MIT"
@@ -22,9 +22,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "msgspec>=0.22.0",
+    "msgspec>=0.23.0",
     "requests>=2.34.2",
-    "urllib3>=2.5.0",
+    "urllib3>=2.8.0",
 ]
 
 [project.urls]

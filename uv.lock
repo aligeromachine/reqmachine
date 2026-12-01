@@ -417,9 +417,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "msgspec", specifier = ">=0.22.0" },
+    { name = "msgspec", specifier = ">=0.23.0" },
     { name = "requests", specifier = ">=2.34.2" },
-    { name = "urllib3", specifier = ">=2.5.0" },
+    { name = "urllib3", specifier = ">=2.8.0" },
 ]
 
 [package.metadata.requires-dev]
